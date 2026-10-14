@@ -6,8 +6,8 @@ Subject: [PATCH 4/6] Install scripts and service files for keeping the surface
 
 Signed-off-by: Dorian Stoll <dorian.stoll@tmsp.io>
 ---
- redhat/kernel.spec.template | 33 +++++++++++++++++++++++++++++++++
- 1 file changed, 33 insertions(+)
+ redhat/kernel.spec.template | 36 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)
 
 diff --git a/redhat/kernel.spec.template b/redhat/kernel.spec.template
 index b6bc160bac72..9adc564bcde1 100644
@@ -47,7 +47,7 @@ index b6bc160bac72..9adc564bcde1 100644
  %package doc
  Summary: Various documentation bits found in the kernel source
  %description doc
-@@ -3699,6 +3712,11 @@ find Documentation -type d | xargs chmod u+w
+@@ -3699,6 +3712,14 @@ find Documentation -type d | xargs chmod u+w
  
  cd linux-%{KVERREL}
  
@@ -56,10 +56,13 @@ index b6bc160bac72..9adc564bcde1 100644
 +install -D -m755 "%{SOURCE4102}" -t "%{buildroot}%{_bindir}"
 +install -D -m755 "%{SOURCE4103}" -t "%{buildroot}%{_presetdir}"
 +
++# Edit to replace chars @BUILDID@ with value of buildid; the actual value used to assemble the kernel filename.
++sed -i "s/@BUILDID@/%{buildid}/" "%{buildroot}%{_bindir}/linux-surface-default-watchdog.py"
++
  %if %{with_doc}
  docdir=$RPM_BUILD_ROOT%{_datadir}/doc/kernel-doc-%{specversion}-%{pkgrelease}
  
-@@ -4146,6 +4164,15 @@ install -m 644 $_kmap_basedir/kernel-map.json $_kmap_destbase/kernel-map-%{KVERR
+@@ -4146,6 +4167,15 @@ install -m 644 $_kmap_basedir/kernel-map.json $_kmap_destbase/kernel-map-%{KVERR
  ### scripts
  ###
  
@@ -75,7 +78,7 @@ index b6bc160bac72..9adc564bcde1 100644
  %if %{with_tools}
  %post -n %{name}-tools-libs
  /sbin/ldconfig
-@@ -4701,6 +4728,12 @@ fi\
+@@ -4701,6 +4731,12 @@ fi\
  %{_datadir}/%{name}-kmap-internal/kernel-map-%{KVERREL}.json
  %endif
  
