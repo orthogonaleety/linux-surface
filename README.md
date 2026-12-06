@@ -1,3 +1,5 @@
+This is largely a personal fork of upstream linux-surface for building Fedora 45 7.x kernels. Upstream linux-surface is maintained again, and I build here only where I need a Fedora kernel that upstream has not built. My builds are packaged as kernel-fedsurface, a separate package from upstream's kernel-surface. All current work lives on branches, master is aimed at upstream. Anyone is welcome to use my builds, but as there is no collaborative oversight to keep you safe then as a matter of minimum transparency the builds are only available for download as the original artifacts under the workflow runs. In this way the link to the code that created them remains more evident, for public inspection. To further ensure the build environment is neutral you can note that the workers are github hosted and not remote. For more details on obtaining a build go to a relevant [tagged release](https://github.com/orthogonaleety/linux-surface/releases) and read the release instructions and use the links under there.
+
 # Linux Surface
 
 Linux running on the Microsoft Surface devices.
