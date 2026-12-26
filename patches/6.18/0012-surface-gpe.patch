@@ -1,4 +1,4 @@
-From ed287c65bc0caae583c1fbc6f58bad35425c31eb Mon Sep 17 00:00:00 2001
+From 36c6b52d9946a0ac4cd08b049324478e57b34aa7 Mon Sep 17 00:00:00 2001
 From: Maximilian Luz <luzmaximilian@gmail.com>
 Date: Sun, 12 Mar 2023 01:41:57 +0100
 Subject: [PATCH] platform/surface: gpe: Add support for Surface Pro 9

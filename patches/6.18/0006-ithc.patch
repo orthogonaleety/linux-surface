@@ -1,4 +1,4 @@
-From 90a6293fd4925239f3f2a77331cab3b03dcaff9a Mon Sep 17 00:00:00 2001
+From 1270938b6f4e0b7018ffef102934640a245843e6 Mon Sep 17 00:00:00 2001
 From: Dorian Stoll <dorian.stoll@tmsp.io>
 Date: Sun, 11 Dec 2022 12:03:38 +0100
 Subject: [PATCH] iommu: intel: Disable source id verification for ITHC
@@ -39,7 +39,7 @@ index 8bcbfe3d9..c78806d35 100644
 -- 
 2.56.1
 
-From 672d39e1cba05a4062430268838ccddf9577ba2d Mon Sep 17 00:00:00 2001
+From 21dad77840996d2fa5b4bd6295ae3e681aaf86ad Mon Sep 17 00:00:00 2001
 From: quo <tuple@list.ru>
 Date: Sun, 11 Dec 2022 12:10:54 +0100
 Subject: [PATCH] hid: Add support for Intel Touch Host Controller

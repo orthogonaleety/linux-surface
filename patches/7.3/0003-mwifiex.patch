@@ -1,4 +1,4 @@
-From 9d724e54e8b36ddf1c7cb3885659c86f41535935 Mon Sep 17 00:00:00 2001
+From 060a94ddc173e11587739d628aa5a60d530739f2 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Jonas=20Dre=C3=9Fler?= <verdre@v0yd.nl>
 Date: Tue, 3 Nov 2020 13:28:04 +0100
 Subject: [PATCH] mwifiex: Add quirk resetting the PCI bridge on MS Surface
@@ -165,7 +165,7 @@ index d6ff964ae..5d30ae39d 100644
 -- 
 2.56.1
 
-From 91fff8eb30e03b2c94f25cc6f24d2dd68b661756 Mon Sep 17 00:00:00 2001
+From 47b1067d6267ac4fb8e4c1e55824d32e9ac66130 Mon Sep 17 00:00:00 2001
 From: Tsuchiya Yuto <kitakar@gmail.com>
 Date: Sun, 4 Oct 2020 00:11:49 +0900
 Subject: [PATCH] mwifiex: pcie: disable bridge_d3 for Surface gen4+
@@ -320,7 +320,7 @@ index 5d30ae39d..c14eb56eb 100644
 -- 
 2.56.1
 
-From 32bcd063cdce87c93644cd7063b5eef4e6b860c9 Mon Sep 17 00:00:00 2001
+From c26e4aa97e8908da6b5996de4202a6369d876872 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Jonas=20Dre=C3=9Fler?= <verdre@v0yd.nl>
 Date: Thu, 25 Mar 2021 11:33:02 +0100
 Subject: [PATCH] Bluetooth: btusb: Lower passive lescan interval on Marvell
@@ -395,6 +395,54 @@ index 2cc28d4af..890eae891 100644
  	if (IS_ENABLED(CONFIG_BT_HCIBTUSB_MTK) &&
  	    (id->driver_info & BTUSB_MEDIATEK)) {
  		hdev->setup = btusb_mtk_setup;
+-- 
+2.56.1
+
+From 3d2e23ad7935a93102683f61f52b976137a4bf2a Mon Sep 17 00:00:00 2001
+From: Thijs Franssen <54217714+tfranssen@users.noreply.github.com>
+Date: Mon, 9 Nov 2026 16:26:01 +0100
+Subject: [PATCH] mwifiex: pcie: cancel card work before clearing card->adapter
+
+In mwifiex_remove_card(), mwifiex_unregister_dev() sets card->adapter = NULL
+before mwifiex_free_adapter() -> mwifiex_cleanup_pcie() calls
+cancel_work_sync(&card->work). If mwifiex_pcie_work() is scheduled during
+shutdown or removal, it dereferences NULL card->adapter (at offset 0x88/0xa0),
+causing a kernel NULL pointer dereference Oops during system poweroff.
+
+Cancel card->work before setting card->adapter = NULL in
+mwifiex_unregister_dev(), and guard against a NULL card->adapter in
+mwifiex_pcie_work().
+
+Signed-off-by: Thijs Franssen <54217714+tfranssen@users.noreply.github.com>
+Assisted-by: Cursor
+Patchset: mwifiex
+---
+ drivers/net/wireless/marvell/mwifiex/pcie.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/net/wireless/marvell/mwifiex/pcie.c b/drivers/net/wireless/marvell/mwifiex/pcie.c
+index b82158821..c19be081c 100644
+--- a/drivers/net/wireless/marvell/mwifiex/pcie.c
++++ b/drivers/net/wireless/marvell/mwifiex/pcie.c
+@@ -2849,6 +2849,9 @@ static void mwifiex_pcie_work(struct work_struct *work)
+ 	struct pcie_service_card *card =
+ 		container_of(work, struct pcie_service_card, work);
+ 
++	if (!card->adapter)
++		return;
++
+ 	if (test_and_clear_bit(MWIFIEX_IFACE_WORK_DEVICE_DUMP,
+ 			       &card->work_flags))
+ 		mwifiex_pcie_device_dump_work(card->adapter);
+@@ -3221,6 +3224,8 @@ static void mwifiex_unregister_dev(struct mwifiex_adapter *adapter)
+ 		if (card->msi_enable)
+ 			pci_disable_msi(pdev);
+ 	}
++	if (!card->pci_reset_ongoing)
++		cancel_work_sync(&card->work);
+ 	card->adapter = NULL;
+ }
+ 
 -- 
 2.56.1
 
